@@ -54,7 +54,7 @@ make_transformer_model.py, transformer/   encoder-decoder Transformer
 label_smoothing.py, loss_backprop.py, optimizer.py   label smoothing, loss, Noam optimiser
 train.py, train_msr.py, train_paws.py, train_qqp.py   training scripts per dataset
 msr_inference.py, paws_inference.py, qqp_inference.py  decoding and sample outputs
-*_train.sh                job scripts that launch the training scripts
+*_train.sh                job scripts that launch the training scripts (add your own scheduler directives / environment)
 make_plot.py, *_train_loss.png, *_valid_loss.txt       loss curves and their raw values
 outputs*/                 saved test predictions
 Reports & Presentations/  project report and slides
@@ -76,7 +76,7 @@ python train_msr.py          # or train_paws.py / train_qqp.py
 python msr_inference.py      # decode test sentences
 ```
 
-The BART generation step is not provided as a standalone script, and data/vocab paths inside the scripts are those of the original machine, so adjust them before running.
+The BART generation step is not provided as a standalone script, and data and vocab paths inside the scripts are relative (`data/prepared_data/...`), and checkpoints are written to `./checkpoints` and `./checkpoints_backup`; adjust them if your layout differs.
 
 ## Report and slides
 

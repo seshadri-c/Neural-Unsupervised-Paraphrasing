@@ -94,7 +94,7 @@ def main():
 
 	data_2 = (src_path_2, gt_path_2)
 
-	checkpoint_dir = "/ssd_scratch/cvit/seshadri_c/temp_NLP_PAWS/"
+	checkpoint_dir = "./checkpoints/temp_NLP_PAWS/"
 	checkpoint_path = checkpoint_dir + "checkpoint_latest.pt"
 
 	data_2 = (src_path_2, gt_path_2)
