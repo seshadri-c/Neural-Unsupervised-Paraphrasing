@@ -1,8 +1,6 @@
+data/
+work/
+venv/
 __pycache__/
 *.pyc
-*.py~
-.DS_Store
-venv/
-*_op_file.txt
-*.out
-checkpoints*/
+checkpoints_staged/*.pt

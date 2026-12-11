@@ -1,0 +1,70 @@
+{
+ "system": "UPPER REFERENCE: supervised BART-base fine-tune on human pairs",
+ "dataset": "msrp",
+ "seed": 0,
+ "decoding": "beam 4",
+ "train_pairs_used": 2311,
+ "epochs_max": 10,
+ "log": [
+  {
+   "epoch": 1,
+   "dev_loss": 1.3929608543857341
+  },
+  {
+   "epoch": 2,
+   "dev_loss": 1.3114953535988874
+  },
+  {
+   "epoch": 3,
+   "dev_loss": 1.3016827782138591
+  },
+  {
+   "epoch": 4,
+   "dev_loss": 1.3216001010543603
+  },
+  {
+   "epoch": 5,
+   "dev_loss": 1.314280963116174
+  },
+  {
+   "epoch": 6,
+   "dev_loss": 1.3631111766457127
+  },
+  {
+   "epoch": 7,
+   "dev_loss": 1.383036748166549
+  },
+  {
+   "epoch": 8,
+   "dev_loss": 1.4024491598459787
+  },
+  {
+   "epoch": 9,
+   "dev_loss": 1.4130468824710227
+  },
+  {
+   "epoch": 10,
+   "dev_loss": 1.4214024974120654
+  }
+ ],
+ "dev": {
+  "BLEU": 47.735,
+  "self_BLEU": 91.17,
+  "iBLEU": 33.845,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 0.5704,
+  "len_ratio_hyp_over_ref": 0.988,
+  "n": 277,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ },
+ "test": {
+  "BLEU": 46.291,
+  "self_BLEU": 90.378,
+  "iBLEU": 32.624,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 0.5454,
+  "len_ratio_hyp_over_ref": 0.955,
+  "n": 1146,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ }
+}

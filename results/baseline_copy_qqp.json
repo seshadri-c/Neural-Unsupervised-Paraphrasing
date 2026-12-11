@@ -1,0 +1,24 @@
+{
+ "system": "copy-input",
+ "dataset": "qqp",
+ "dev": {
+  "BLEU": 28.542,
+  "self_BLEU": 100.0,
+  "iBLEU": 15.688,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 1.0,
+  "len_ratio_hyp_over_ref": 1.018,
+  "n": 2000,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ },
+ "test": {
+  "BLEU": 29.191,
+  "self_BLEU": 100.0,
+  "iBLEU": 16.272,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 1.0,
+  "len_ratio_hyp_over_ref": 1.004,
+  "n": 5000,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ }
+}

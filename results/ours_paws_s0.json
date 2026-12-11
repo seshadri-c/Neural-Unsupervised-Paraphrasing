@@ -1,0 +1,29 @@
+{
+ "system": "pseudo-label Transformer (ours)",
+ "dataset": "paws",
+ "seed": 0,
+ "decoding": "greedy",
+ "checkpoint_step": 6191,
+ "best_valid_nll": 1.0823855315377402,
+ "train_log": "runs/paws_s0/train_log.json",
+ "dev": {
+  "BLEU": 56.257,
+  "self_BLEU": 84.83,
+  "iBLEU": 42.149,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 0.1597,
+  "len_ratio_hyp_over_ref": 1.059,
+  "n": 3513,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ },
+ "test": {
+  "BLEU": 56.413,
+  "self_BLEU": 84.741,
+  "iBLEU": 42.297,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 0.1361,
+  "len_ratio_hyp_over_ref": 1.056,
+  "n": 3063,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ }
+}

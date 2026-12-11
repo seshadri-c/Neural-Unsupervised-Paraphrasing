@@ -1,0 +1,46 @@
+{
+ "system": "UPPER REFERENCE: supervised BART-base fine-tune on human pairs",
+ "dataset": "paws",
+ "seed": 0,
+ "decoding": "beam 4",
+ "train_pairs_used": 21581,
+ "epochs_max": 4,
+ "log": [
+  {
+   "epoch": 1,
+   "dev_loss": 0.5636637049999937
+  },
+  {
+   "epoch": 2,
+   "dev_loss": 0.5368286857162484
+  },
+  {
+   "epoch": 3,
+   "dev_loss": 0.5307504935988056
+  },
+  {
+   "epoch": 4,
+   "dev_loss": 0.5350978099108761
+  }
+ ],
+ "dev": {
+  "BLEU": 65.776,
+  "self_BLEU": 81.366,
+  "iBLEU": 51.061,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 0.2667,
+  "len_ratio_hyp_over_ref": 0.983,
+  "n": 3513,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ },
+ "test": {
+  "BLEU": 66.193,
+  "self_BLEU": 82.769,
+  "iBLEU": 51.296,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 0.2974,
+  "len_ratio_hyp_over_ref": 0.984,
+  "n": 3063,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ }
+}

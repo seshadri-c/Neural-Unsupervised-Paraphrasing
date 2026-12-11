@@ -1,0 +1,29 @@
+{
+ "system": "pseudo-label Transformer (ours)",
+ "dataset": "msrp",
+ "seed": 1,
+ "decoding": "greedy",
+ "checkpoint_step": 3420,
+ "best_valid_nll": 1.1735147698521693,
+ "train_log": "runs/msrp_s1/train_log.json",
+ "dev": {
+  "BLEU": 44.148,
+  "self_BLEU": 91.05,
+  "iBLEU": 30.628,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 0.4079,
+  "len_ratio_hyp_over_ref": 1.042,
+  "n": 277,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ },
+ "test": {
+  "BLEU": 43.636,
+  "self_BLEU": 91.066,
+  "iBLEU": 30.166,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 0.3997,
+  "len_ratio_hyp_over_ref": 1.014,
+  "n": 1146,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ }
+}

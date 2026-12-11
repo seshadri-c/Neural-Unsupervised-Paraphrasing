@@ -1,0 +1,24 @@
+{
+ "system": "copy-input",
+ "dataset": "msrp",
+ "dev": {
+  "BLEU": 48.106,
+  "self_BLEU": 100.0,
+  "iBLEU": 33.295,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 1.0,
+  "len_ratio_hyp_over_ref": 1.028,
+  "n": 277,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ },
+ "test": {
+  "BLEU": 47.681,
+  "self_BLEU": 100.0,
+  "iBLEU": 32.913,
+  "ibleu_alpha": 0.9,
+  "exact_copy_rate": 1.0,
+  "len_ratio_hyp_over_ref": 1.001,
+  "n": 1146,
+  "sacrebleu_signature": "nrefs:1|case:mixed|eff:no|tok:13a|smooth:exp|version:2.4.3"
+ }
+}

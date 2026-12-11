@@ -1,0 +1,17 @@
+{
+ "msrp": {
+  "entries": 500,
+  "legacy_BLEU_copy_input_vs_pseudo_target": 71.77,
+  "legacy_BLEU_pseudo_target_is_identical_to_source_frac": 0.04,
+  "sacreBLEU_copy_input_vs_HUMAN_ref_full_test": 47.68,
+  "test_sentence1_found_in_train_frac": 0.0493
+ },
+ "paws": {
+  "entries": 500,
+  "legacy_BLEU_copy_input_vs_pseudo_target": 69.54,
+  "legacy_BLEU_pseudo_target_is_identical_to_source_frac": 0.022,
+  "sacreBLEU_copy_input_vs_HUMAN_ref_full_test": 66.0,
+  "test_sentence1_found_in_train_frac": 0.0,
+  "test_sentence1_found_in_dev_frac": 0.0
+ }
+}
