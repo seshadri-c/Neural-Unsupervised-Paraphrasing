@@ -131,3 +131,7 @@ Code in this repository: see the repository licence.
 Lewis et al. 2020, BART. Dolan and Brockett 2005, MSRP. Zhang et al. 2019, PAWS. Wang et al. 2019, GLUE (QQP, MRPC).
 Sun and Zhou 2012, iBLEU. Post 2018, sacreBLEU. Hegde and Patil 2020, Unsupervised paraphrase generation using
 pre-trained language models (the idea this project follows).
+
+## Licence
+
+Code: MIT (see [LICENSE](LICENSE)). Datasets and pretrained models used here keep their own licences; no dataset is redistributed. Trained weights follow the terms of the data they were trained on (see the checkpoint cards).
