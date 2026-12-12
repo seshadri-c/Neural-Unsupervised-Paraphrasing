@@ -61,8 +61,8 @@ Per-seed test BLEU / self-BLEU / iBLEU: s0: 17.903/59.249/10.188; s1: 18.087/59.
 paraphrases overlap heavily with the input. Our student is a noisy near-copy model: on MSRP and PAWS it is about 3
 to 8 BLEU below copy-input, on QQP about 11 below, with lower self-BLEU (it edits more) but also hallucinated
 edits (teacher infills such as "Let us know!"). iBLEU (alpha=0.9) also ranks copy-input above it. The supervised
-BART-base upper reference (which uses human pairs) is the only system that matches or beats copy-input
-on all three. The unsupervised pipeline therefore does not yet produce paraphrases better than the input under these
+BART-base upper reference (which uses human pairs) is the only system that comes close to copy-input
+(it beats it on PAWS and QQP and is 1.4 BLEU below it on MSRP). The unsupervised pipeline therefore does not yet produce paraphrases better than the input under these
 metrics; the value of this release is a correct, reproducible protocol and honest baselines. No human evaluation was done.
 
 ## Limitations
