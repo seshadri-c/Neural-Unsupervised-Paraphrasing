@@ -14,6 +14,8 @@ reconstructions of the input (not human paraphrases), on the first 500 test entr
 checkpoint selection; the QQP figure is not supported by the saved output. See `docs/AUDIT.md`. They should not be cited.
 The measured numbers below replace them.
 
+Technical report (4 pages): [docs/REPORT.pdf](docs/REPORT.pdf).
+
 ## Results (human references, full test sets, 3 seeds)
 
 Protocol in `docs/PROTOCOL.md`: official PAWS-wiki and MSRP splits, a locally defined QQP split from GLUE-validation

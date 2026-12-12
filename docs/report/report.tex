@@ -1,0 +1,190 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,booktabs,graphicx,hyperref,array,microtype}
+\setlength{\parskip}{3pt}
+\title{Neural Unsupervised Paraphrasing:\\ A Corrected Evaluation and an Audit of the 2022 Protocol}
+\author{Seshadri Mazumder, IIIT Hyderabad, with Zeeshan Khan and K. N. Amruth Sagar\\
+{\small (team ``Confidant-tri-gram''; instructor Prof. Manish Srivastava)}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We revisit a 2022 course project on unsupervised paraphrase generation. Source sentences are corrupted four ways
+(masking, deletion, text infilling, rotation), a pretrained BART-large denoises them into pseudo targets, and a
+Transformer is trained from scratch on (source, pseudo target) pairs. The original report gave BLEU 53.4 (MSRP), 7.3
+(PAWS) and 7.3 (QQP), computed against BART's own reconstructions of the input, on the first 500 test entries, with the
+test file also used for checkpoint selection. We audit that protocol and re-evaluate the rebuilt system against human
+references on full test sets with three seeds. A copy-input baseline beats our system on BLEU on all three datasets
+(MSRP 47.7 vs.\ 44.2, PAWS 66.0 vs.\ 57.9, QQP 29.2 vs.\ 18.1). The pipeline does not yet produce paraphrases that are
+better than the input under these metrics. The contribution of this release is a corrected, reproducible protocol with
+honest baselines; the 2022 numbers should not be cited.
+\end{abstract}
+
+\section{Method}
+The pipeline (Figure~\ref{fig:pipe}) needs no human paraphrase labels.
+\begin{enumerate}\setlength\itemsep{0pt}
+\item \textbf{Corruption.} On whitespace tokens, 20\% of tokens are corrupted by token masking, token deletion, text
+infilling (Poisson(2) span lengths, a span becomes one \texttt{<mask>}) or rotation around a random token. Positions are
+sampled without replacement.
+\item \textbf{Pseudo targets.} \texttt{facebook/bart-large} (fp16, greedy decoding) denoises each corrupted sentence.
+Each sentence yields four pairs; pairs whose target is identical to the source are dropped.
+\item \textbf{Student.} A from-scratch 6+6 layer encoder-decoder Transformer ($d=512$, 8 heads, feed-forward 2048,
+pre-norm, shared embeddings) with a sentencepiece unigram vocabulary (8k for MSRP, 16k for PAWS and QQP) trained on the
+training pairs only. Label smoothing 0.1, Adam(0.9, 0.98), linear warm-up then inverse-sqrt decay, fp16 autocast,
+dropout 0.1 (0.3 for MSRP, which has about 27k pseudo pairs).
+\item \textbf{Selection and decoding.} The checkpoint with the lowest negative log-likelihood on pseudo pairs built from
+\emph{dev} sentences is kept; no human reference is used for selection. Decoding is greedy, maximum length 1.5$\times$
+source $+$ 10 subwords. Three seeds (0, 1, 2) per dataset.
+\end{enumerate}
+\begin{figure}[h]\centering
+\includegraphics[width=0.85\linewidth]{../pipeline.png}
+\caption{Pipeline: corrupt, denoise with BART-large, train a Transformer on the pseudo pairs.}\label{fig:pipe}
+\end{figure}
+
+\section{Data and corrected protocol}
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lp{3.6cm}p{3.6cm}p{4.6cm}@{}}\toprule
+Dataset & Train (sentences only) & Validation & Test (used once)\\\midrule
+MSRP & GLUE-train (3,668 pairs) & GLUE-validation (408 pairs) & official test, positive pairs (1,146)\\
+PAWS-wiki & official train & official dev & official test, positive pairs (3,063 unique sources)\\
+QQP & random 150,000 of leak-free GLUE train pool & 2,000 GLUE-val duplicates & 5,000 other GLUE-val duplicates\\\bottomrule
+\end{tabular}
+\caption{Splits. QQP has no official paraphrase-generation split, so the GLUE-validation duplicate pairs are divided
+locally (deterministic md5 ordering, seed 0).}\label{tab:data}
+\end{table}
+For each positive test pair the source is sentence~1 and the single human reference is sentence~2; pairs whose
+reference equals the source after normalisation are dropped. Any training sentence whose normalised form equals a
+dev/test source or reference is removed (MSRP: 195, QQP: 8,598, PAWS: 0 sentences). Test sentences are never used for
+tokenizer training, vocabulary, pseudo-label generation, selection or early stopping. Text is used as distributed:
+MSRP and PAWS are pre-tokenised and PAWS is lower-cased, so absolute sacreBLEU values are not comparable to BLEU on
+detokenised text.
+
+\paragraph{Metrics.} BLEU is sacreBLEU 2.4.3 (13a, case-sensitive) against the human reference. Self-BLEU is the BLEU of
+the output against the \emph{input}; high values mean copying. iBLEU $=0.9\,\mathrm{BLEU}-0.1\,\text{self-BLEU}$. We also
+report the exact-copy rate and the hypothesis/reference length ratio.
+
+\paragraph{Baselines.} (i) \emph{copy-input}: output equals input. (ii) The BART-large teacher applied zero-shot to
+corrupted test inputs (mean over four corruptions). (iii) An \emph{upper reference} that uses human pairs:
+\texttt{facebook/bart-base} fine-tuned on human positive training pairs (MSRP 2,311, PAWS 21,581, QQP 71,368 after
+leakage removal), beam 4, one seed. It is not a competitor, since it uses supervision the method does not.
+
+\section{Results}
+Ours is mean $\pm$ std over 3 seeds (population std). Pseudo-labels and tokenizer are shared across seeds, so the std
+covers initialisation, data order and dropout only.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lccccc@{}}\toprule
+System & BLEU & self-BLEU & iBLEU & exact-copy & len ratio\\\midrule
+\multicolumn{6}{@{}l}{\emph{MSRP (1,146 test pairs)}}\\
+copy-input & 47.681 & 100.0 & 32.913 & 1.0 & 1.001\\
+BART-large zero-shot (teacher) & 34.079 & 69.453 & 23.726 & 0.02 & 1.02\\
+\textbf{Ours (3 seeds)} & 44.19 $\pm$ 0.74 & 92.53 $\pm$ 1.73 & 30.52 $\pm$ 0.50 & 0.49 $\pm$ 0.07 & 1.01 $\pm$ 0.01\\
+Supervised BART-base (upper ref.) & 46.291 & 90.378 & 32.624 & 0.5454 & 0.955\\\midrule
+\multicolumn{6}{@{}l}{\emph{PAWS-wiki (official test, positive pairs)}}\\
+copy-input & 65.999 & 100.0 & 49.399 & 1.0 & 1.0\\
+BART-large zero-shot (teacher) & 46.222 & 67.951 & 34.805 & 0.024 & 1.022\\
+\textbf{Ours (3 seeds)} & 57.86 $\pm$ 1.54 & 87.08 $\pm$ 2.51 & 43.36 $\pm$ 1.14 & 0.29 $\pm$ 0.15 & 1.05 $\pm$ 0.01\\
+Supervised BART-base (upper ref.) & 66.193 & 82.769 & 51.296 & 0.2974 & 0.984\\\midrule
+\multicolumn{6}{@{}l}{\emph{QQP (local GLUE-validation-derived test)}}\\
+copy-input & 29.191 & 100.0 & 16.272 & 1.0 & 1.004\\
+BART-large zero-shot (teacher) & 21.026 & 67.714 & 12.152 & 0.133 & 0.994\\
+\textbf{Ours (3 seeds)} & 18.06 $\pm$ 0.12 & 59.76 $\pm$ 0.37 & 10.28 $\pm$ 0.07 & 0.03 $\pm$ 0.01 & 1.36 $\pm$ 0.01\\
+Supervised BART-base (upper ref.) & 30.225 & 63.236 & 20.879 & 0.2706 & 0.886\\\bottomrule
+\end{tabular}
+\caption{Test results against one human reference, full test sets, greedy decoding for ours.}\label{tab:main}
+\end{table}
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lccc@{}}\toprule
+Dataset & Seed 0 & Seed 1 & Seed 2\\\midrule
+MSRP & 45.238/94.958/31.218 & 43.636/91.066/30.166 & 43.687/91.563/30.162\\
+PAWS & 56.413/84.741/42.297 & 57.164/85.951/42.852 & 59.994/90.558/44.939\\
+QQP & 17.903/59.249/10.188 & 18.087/59.93/10.286 & 18.201/60.105/10.37\\\bottomrule
+\end{tabular}
+\caption{Per-seed test BLEU / self-BLEU / iBLEU.}\label{tab:seed}
+\end{table}
+
+\paragraph{Reading the results.} Copy-input beats our student on BLEU everywhere: by about 3 BLEU on MSRP, 8 on PAWS and
+11 on QQP, because human paraphrases overlap heavily with their inputs. iBLEU also ranks copy-input above ours on all
+three datasets. Our student does edit more than copy-input (self-BLEU 92.5, 87.1 and 59.8), but the extra edits cost
+BLEU on net. The supervised BART-base upper reference (human pairs) beats copy-input on PAWS (66.2 vs.\ 66.0) and QQP (30.2 vs.\ 29.2) and is 1.4 BLEU
+below it on MSRP (46.3 vs.\ 47.7), though its iBLEU is higher on PAWS and QQP; copy-input is therefore a strong baseline, not a trivial one. Relative to its teacher, the student is
+above it on MSRP and PAWS BLEU (44.2 vs.\ 34.1, 57.9 vs.\ 46.2) but below it on QQP (18.1 vs.\ 21.0). On PAWS the seed spread is largest
+(BLEU std 1.54, exact-copy rate $0.29\pm0.15$), so single-seed comparisons on that dataset would be unreliable.
+
+\section{Audit of the 2022 protocol}
+The audit (\texttt{docs/AUDIT.md}, numbers in \texttt{results/audit\_legacy.json}) reads the original code, logs and
+saved outputs, and measures what could be measured. Its main findings:
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textbf{Wrong reference.} The reported BLEU compares the student's output for the uncorrupted source with BART's
+reconstruction of a corrupted copy of the same sentence. No human paraphrase was read anywhere; the paraphrase column and
+labels were never used.
+\item \textbf{Partial test set.} The loop stops after 500 entries, i.e.\ 125 distinct sentences (four corruptions each),
+which is 7.6\% of 6,556 MSRP entries and 1.6\% of 31,992 PAWS entries. The reported figure is the last printed cumulative
+BLEU (53.439 for MSRP and 7.313 for PAWS in the saved outputs).
+\item \textbf{Test used for selection.} The validation loader reads the test pair file. The MSRP ``best checkpoint 278''
+is the lowest logged validation loss (10.986, minimum of 426 epochs). For PAWS the reported checkpoint 72 is not the
+minimum (142.5 vs.\ 138.5 at epoch 81), so its selection cannot be reconstructed.
+\item \textbf{Leakage and overlap.} 4.9\% of MSRP test sentence-1 strings also occur in official train; PAWS has 0\%.
+The old code had no deduplication, and the MSRP vocabulary script loads train and test together.
+\item \textbf{Preprocessing.} Upper-casing and \texttt{\textbackslash w+} tokenisation remove case and punctuation.
+Out-of-vocabulary words map to id 2, which is also \texttt{<PAD>}; 40\% of the 500 MSRP and 57\% of the 500 PAWS
+reference lines contain \texttt{<PAD>}.
+\item \textbf{QQP unsupported.} The saved target lines decode to unrelated rare words (vocabulary mismatch), and the saved
+QQP output ends at BLEU 0.0, not 7.31. The report's 7.31 coincides with the PAWS value 7.312; the QQP model was trained
+for one epoch.
+\item \textbf{Other defects.} The loss normaliser was the sequence length rather than the token count; corruption positions
+were sampled with replacement; infilling did not skip covered tokens; the README said gamma distribution while the code
+used Poisson(2).
+\end{itemize}
+
+\paragraph{Was the MSRP/PAWS gap explained by copying?} No. Replicating the old protocol on the same kind of 500 entries
+(BART-large pseudo targets regenerated by the new pipeline), the output-equals-input baseline scores 71.8 (MSRP) and 69.5
+(PAWS) BLEU against the pseudo target, so both reported scores (53.4, 7.3) sit below copying, and the copy scores are almost
+equal (Table~\ref{tab:audit}). The 46-point gap is therefore not a property of the data. It matches the training state: the
+PAWS model was stopped at about 80 epochs with loss still falling, whereas the MSRP model ran 425 epochs on a small corpus with
+test-based selection. The logs do not allow a stronger attribution, and the effect of the OOV-as-PAD problem was not isolated.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}lcc@{}}\toprule
+ & Legacy-protocol BLEU, copy vs.\ pseudo target (500 entries) & sacreBLEU, copy vs.\ human ref (full test)\\\midrule
+MSRP & 71.8 & 47.7\\ PAWS & 69.5 & 66.0\\\bottomrule
+\end{tabular}
+\caption{Copy-input under the old and the corrected protocol.}\label{tab:audit}
+\end{table}
+
+\section{Limitations}
+\begin{itemize}\setlength\itemsep{0pt}
+\item \textbf{Ours loses to copy-input} on BLEU and iBLEU on all three datasets (Table~\ref{tab:main}). The unsupervised
+pipeline does not yet produce paraphrases better than the input under these metrics.
+\item \textbf{Hallucinations and near-copies.} The teacher is not trained to paraphrase; its outputs are mostly near-copies
+or noisy infills (for example the infill ``Let us know!''), and the student inherits this. The student copies its input in
+3--58\% of cases depending on dataset and seed (exact-copy rate). On QQP the length ratio of 1.36 indicates over-long output;
+inspection of saved test outputs shows some hypotheses that repeat the source twice.
+\item \textbf{Local QQP split.} The QQP test set is derived from GLUE-validation duplicates (2,000 dev / 5,000 test) and is
+not comparable to the splits of published QQP paraphrase papers. The MSRP dev set is small (408 pairs).
+\item \textbf{Evaluation scope.} One human reference per source, greedy decoding (no beam search, likely costs a little BLEU),
+a single teacher, and QQP trained on a 150k-question sample. Seed std excludes pseudo-label variance. BLEU against one
+reference is a weak proxy for paraphrase quality, and no human evaluation was done.
+\item \textbf{Tokenisation.} MSRP and PAWS are pre-tokenised and PAWS is lower-cased, so absolute BLEU is not comparable to
+detokenised-text BLEU.
+\end{itemize}
+
+\section{Reproducibility}
+All code, per-run JSON results, training logs and saved test outputs are in the repository. The README gives the quickstart
+(environment, data preparation, \texttt{run\_all.sh}, aggregation); the protocol is specified in \texttt{docs/PROTOCOL.md},
+the audit in \texttt{docs/AUDIT.md}, and the tested environment in \texttt{docs/ENVIRONMENT.md} and
+\texttt{docs/pip\_freeze.txt} (Python 3.10, PyTorch 2.5.1, CUDA 12.1, RTX 2080 Ti GPUs). The full sequential pipeline is
+about 1.5 GPU-days on one RTX 2080 Ti. Datasets and base models are downloaded from the Hugging Face hub and are not
+redistributed. Checkpoints for three seeds per dataset are described by SHA-256 hashes and model cards in
+\texttt{checkpoints/}; weights are not committed. The reported runs used the same commands as \texttt{make\_tasks.py} but
+were executed by 4 parallel GPU workers, with MSRP rerun with a 200-epoch cap after a first 30-epoch run had not converged;
+\texttt{run\_all.sh} itself was not run end-to-end. The original 2022 code, logs and report are preserved unchanged in
+\texttt{legacy/}.
+
+\paragraph{References.} Lewis et al.\ 2020 (BART); Dolan and Brockett 2005 (MSRP); Zhang et al.\ 2019 (PAWS); Wang et al.\ 2019
+(GLUE, QQP, MRPC); Sun and Zhou 2012 (iBLEU); Post 2018 (sacreBLEU); Hegde and Patil 2020 (unsupervised paraphrase
+generation with pre-trained language models).
+\end{document}
